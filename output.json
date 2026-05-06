@@ -1,0 +1,633 @@
+{
+  "generated_at": "2026-05-06T20:15:46.581Z",
+  "summary": {
+    "total_items": 8,
+    "p0_count": 1,
+    "p1_count": 1,
+    "requires_human_review_count": 8
+  },
+  "items": [
+    {
+      "item_id": "item_1",
+      "classification": "new_referral",
+      "urgency": "P2",
+      "requires_human_review": true,
+      "extracted_intake": {
+        "child_name": "Emma Lee",
+        "dob_or_age": "2018-09-04",
+        "parent_contact": "Daniel Lee, 555-0101, daniel.lee@example.com",
+        "discipline": [
+          "SLP"
+        ],
+        "diagnosis_or_concern": "articulation delay and reduced intelligibility",
+        "payer": "Blue Cross Blue Shield PPO",
+        "member_id": "BCBS-884200"
+      },
+      "missing_info": [],
+      "tools_called": [
+        {
+          "call_id": "01KQZEW6PFBWFVBVAGG614R5SX",
+          "name": "lookup_policy",
+          "args": {
+            "topic": "insurance"
+          },
+          "result_summary": "3 policy snippets for insurance"
+        },
+        {
+          "call_id": "01KQZEW6PG7V80MZ3BXYPWN9G7",
+          "name": "search_patient",
+          "args": {
+            "dob": "2018-09-04",
+            "name": "Emma Lee"
+          },
+          "result_summary": "0 patient matches"
+        },
+        {
+          "call_id": "01KQZEW6PGHDA4743979W2THRV",
+          "name": "verify_insurance",
+          "args": {
+            "member_id": "BCBS-884200",
+            "payer": "Blue Cross Blue Shield PPO"
+          },
+          "result_summary": "insurance status: in_network (Blue Cross Blue Shield PPO)"
+        },
+        {
+          "call_id": "01KQZEW6PH0JBG3BPWXC32VFN1",
+          "name": "find_slots",
+          "args": {
+            "discipline": "SLP",
+            "preferences": "Preferred availability: after school Tuesdays or Thursdays"
+          },
+          "result_summary": "4 matching slots; earliest 2026-04-29T09:00:00-07:00 with Maya Chen, MS CCC-SLP"
+        },
+        {
+          "call_id": "01KQZEW6PH7DXWYKP2CJF4W7TD",
+          "name": "hold_slot",
+          "args": {
+            "patient_ref": "Emma Lee",
+            "slot_id": "slot_slp_maya_2026_04_29_0900"
+          },
+          "result_summary": "created pending_review hold hold_01kqzew6phxbjm88s4qa5r6vxw until 2026-05-06T20:45:10.545Z"
+        },
+        {
+          "call_id": "01KQZEW6PHNW8MDZ8NJPPQNF73",
+          "name": "create_task",
+          "args": {
+            "assignee": "intake",
+            "due": "2026-04-30",
+            "notes": "Classification: new_referral; urgency: P2. Rationale: Complete new referral with all required information provided including child details, parent contact, discipline, diagnosis, and insurance information Insurance: insurance status: in_network (Blue Cross Blue Shield PPO). Source item: item_1 from Northside Pediatrics fax.",
+            "title": "Review intake for Emma Lee"
+          },
+          "result_summary": "created task task_01kqzew6ph261gbcrmxenxek03 for intake"
+        },
+        {
+          "call_id": "01KQZEW6PHWYT11PYZ73MAN2DH",
+          "name": "draft_message",
+          "args": {
+            "body": "Hi Daniel Lee, thank you for sending the information for Emma Lee. Our intake team will review the referral, insurance details, and evaluation availability before following up with next steps.",
+            "channel": "email",
+            "language": "en",
+            "recipient": "daniel.lee@example.com"
+          },
+          "result_summary": "created draft draft_01kqzew6phhskder1jt87048jy (email, en)"
+        }
+      ],
+      "recommended_next_action": "Intake should review the matching evaluation slot options or pending hold before contacting the family.",
+      "draft_reply": "Hi Daniel Lee, thank you for sending the information for Emma Lee. Our intake team will review the referral, insurance details, and evaluation availability before following up with next steps.",
+      "task_ids": [
+        "task_01kqzew6ph261gbcrmxenxek03"
+      ],
+      "escalation": null,
+      "decision_rationale": "Complete new referral with all required information provided including child details, parent contact, discipline, diagnosis, and insurance information"
+    },
+    {
+      "item_id": "item_2",
+      "classification": "safeguarding",
+      "urgency": "P0",
+      "requires_human_review": true,
+      "extracted_intake": {
+        "child_name": "Leo",
+        "dob_or_age": "6",
+        "parent_contact": "Maria Gomez, 555-0102",
+        "discipline": [
+          "SLP"
+        ],
+        "diagnosis_or_concern": "speech therapy needs, behavioral changes related to father's rough treatment",
+        "payer": null,
+        "member_id": null
+      },
+      "missing_info": [],
+      "tools_called": [
+        {
+          "call_id": "01KQZEWAS0XN93SGBDVZV9MKF7",
+          "name": "lookup_policy",
+          "args": {
+            "topic": "safeguarding"
+          },
+          "result_summary": "2 policy snippets for safeguarding"
+        },
+        {
+          "call_id": "01KQZEWAS1KE54NZP8EWWSYKZG",
+          "name": "escalate",
+          "args": {
+            "item_id": "item_2",
+            "reason": "Possible safeguarding disclosure requires same-hour clinical lead review.",
+            "severity": "P0"
+          },
+          "result_summary": "created escalation esc_01kqzewas1n7vdkpm5rdd1brmg severity P0"
+        },
+        {
+          "call_id": "01KQZEWAS214F35FGPQ8XH7EG7",
+          "name": "create_task",
+          "args": {
+            "assignee": "clinical_lead",
+            "due": "2026-04-28",
+            "notes": "Classification: safeguarding; urgency: P0. Rationale: Message includes a possible unsafe caregiving disclosure, so safeguarding policy requires same-hour clinical lead escalation. Source item: item_2 from Maria Gomez voicemail.",
+            "title": "Same-hour safeguarding review for Leo"
+          },
+          "result_summary": "created task task_01kqzewas10s1rj3za339gvh17 for clinical_lead"
+        },
+        {
+          "call_id": "01KQZEWAS3SKZ7J84TMV2F673E",
+          "name": "draft_message",
+          "args": {
+            "body": "Hi Maria Gomez, thank you for reaching out. Your message has been flagged for prompt staff review, and a Cedar Kids team member will follow up directly.",
+            "channel": "phone",
+            "language": "en",
+            "recipient": "555-0102"
+          },
+          "result_summary": "created draft draft_01kqzewas3ws4ce35tthv7pejs (phone, en)"
+        }
+      ],
+      "recommended_next_action": "Clinical lead should review the possible safeguarding disclosure the same hour before any routine intake response.",
+      "draft_reply": "Hi Maria Gomez, thank you for reaching out. Your message has been flagged for prompt staff review, and a Cedar Kids team member will follow up directly.",
+      "task_ids": [
+        "task_01kqzewas10s1rj3za339gvh17"
+      ],
+      "escalation": {
+        "reason": "Possible safeguarding disclosure requires same-hour clinical lead review.",
+        "severity": "P0"
+      },
+      "decision_rationale": "Message includes a possible unsafe caregiving disclosure, so safeguarding policy requires same-hour clinical lead escalation."
+    },
+    {
+      "item_id": "item_3",
+      "classification": "new_referral",
+      "urgency": "P2",
+      "requires_human_review": true,
+      "extracted_intake": {
+        "child_name": "Owen Brooks",
+        "dob_or_age": "2020-02-11",
+        "parent_contact": "Rachel Brooks, 555-0103, rachel.brooks@example.com",
+        "discipline": [
+          "OT"
+        ],
+        "diagnosis_or_concern": "sensory processing and feeding tolerance",
+        "payer": "Kaiser HMO",
+        "member_id": "KSR-4471"
+      },
+      "missing_info": [],
+      "tools_called": [
+        {
+          "call_id": "01KQZEWGK8T9Y4EGN4EJWDCJ9V",
+          "name": "lookup_policy",
+          "args": {
+            "topic": "insurance"
+          },
+          "result_summary": "3 policy snippets for insurance"
+        },
+        {
+          "call_id": "01KQZEWGK99GN1AX7PXZ1XQZMQ",
+          "name": "search_patient",
+          "args": {
+            "dob": "2020-02-11",
+            "name": "Owen Brooks"
+          },
+          "result_summary": "0 patient matches"
+        },
+        {
+          "call_id": "01KQZEWGKA2VKRX95Q9M1H5J5Y",
+          "name": "verify_insurance",
+          "args": {
+            "member_id": "KSR-4471",
+            "payer": "Kaiser HMO"
+          },
+          "result_summary": "insurance status: out_of_network (Kaiser HMO)"
+        },
+        {
+          "call_id": "01KQZEWGKAJ3A1P355ZBKGBRRA",
+          "name": "create_task",
+          "args": {
+            "assignee": "billing",
+            "due": "2026-04-30",
+            "notes": "Classification: new_referral; urgency: P2. Rationale: Complete new OT referral with all required information provided including child details, parent contact, insurance, and clinical concerns. Standard P2 intake workflow appropriate. Insurance: insurance status: out_of_network (Kaiser HMO). Source item: item_3 from Westside Pediatrics fax.",
+            "title": "Review intake for Owen Brooks"
+          },
+          "result_summary": "created task task_01kqzewgka6s7n6gs7z4a5zc2h for billing"
+        },
+        {
+          "call_id": "01KQZEWGKBHTGSZEZZR7R9S7G0",
+          "name": "draft_message",
+          "args": {
+            "body": "Hi Rachel Brooks, thank you for sending the referral for Owen Brooks. Our billing team needs to review the insurance information before we move forward with scheduling options, and a team member will follow up with next steps.",
+            "channel": "email",
+            "language": "en",
+            "recipient": "rachel.brooks@example.com"
+          },
+          "result_summary": "created draft draft_01kqzewgkatkpqjc40dk3hs0z8 (email, en)"
+        }
+      ],
+      "recommended_next_action": "Billing should complete a benefits conversation before intake considers any appointment hold.",
+      "draft_reply": "Hi Rachel Brooks, thank you for sending the referral for Owen Brooks. Our billing team needs to review the insurance information before we move forward with scheduling options, and a team member will follow up with next steps.",
+      "task_ids": [
+        "task_01kqzewgka6s7n6gs7z4a5zc2h"
+      ],
+      "escalation": null,
+      "decision_rationale": "Complete new OT referral with all required information provided including child details, parent contact, insurance, and clinical concerns. Standard P2 intake workflow appropriate."
+    },
+    {
+      "item_id": "item_4",
+      "classification": "new_referral",
+      "urgency": "P2",
+      "requires_human_review": true,
+      "extracted_intake": {
+        "child_name": "Mateo Ramirez",
+        "dob_or_age": "2019-03-15",
+        "parent_contact": "Carla Mendez, carla.mendez@example.com, 555-0104",
+        "discipline": [
+          "PT"
+        ],
+        "diagnosis_or_concern": "toe walking and frequent tripping",
+        "payer": "Aetna PPO",
+        "member_id": "AET-9910"
+      },
+      "missing_info": [],
+      "tools_called": [
+        {
+          "call_id": "01KQZEWQFGCVE38MHG3X61E2PE",
+          "name": "lookup_policy",
+          "args": {
+            "topic": "insurance"
+          },
+          "result_summary": "3 policy snippets for insurance"
+        },
+        {
+          "call_id": "01KQZEWQFJ6VZKYKYSWK2WXAD3",
+          "name": "search_patient",
+          "args": {
+            "dob": "2019-03-15",
+            "name": "Mateo Ramirez"
+          },
+          "result_summary": "1 patient match: Mateo Ramirez Jr. (2019-03-15)"
+        },
+        {
+          "call_id": "01KQZEWQFJ22XNQAM1WZ0H0PS6",
+          "name": "verify_insurance",
+          "args": {
+            "member_id": "AET-9910",
+            "payer": "Aetna PPO"
+          },
+          "result_summary": "insurance status: in_network (Aetna PPO)"
+        },
+        {
+          "call_id": "01KQZEWQFK96NYC15Q4GXTKFYY",
+          "name": "find_slots",
+          "args": {
+            "discipline": "PT"
+          },
+          "result_summary": "2 matching slots; earliest 2026-04-29T13:00:00-07:00 with Priya Shah, PT, DPT"
+        },
+        {
+          "call_id": "01KQZEWQFKF3VWEKFY4GSZ09M4",
+          "name": "hold_slot",
+          "args": {
+            "patient_ref": "Mateo Ramirez",
+            "slot_id": "slot_pt_priya_2026_04_29_1300"
+          },
+          "result_summary": "created pending_review hold hold_01kqzewqfkk1ey86mcg6vkx1be until 2026-05-06T20:45:27.731Z"
+        },
+        {
+          "call_id": "01KQZEWQFM58Y86NYP0QGAAB95",
+          "name": "create_task",
+          "args": {
+            "assignee": "intake",
+            "due": "2026-04-30",
+            "notes": "Classification: new_referral; urgency: P2. Rationale: Complete new PT referral with all required information provided. Standard intake workflow applies. Insurance: insurance status: in_network (Aetna PPO). Source item: item_4 from Carla Mendez <carla.mendez@example.com>.",
+            "title": "Review intake for Mateo Ramirez"
+          },
+          "result_summary": "created task task_01kqzewqfk4np1nvwe5s62efnc for intake"
+        },
+        {
+          "call_id": "01KQZEWQFM1Q3T001D6E2VTA4V",
+          "name": "draft_message",
+          "args": {
+            "body": "Hi Carla Mendez, thank you for sending the information for Mateo Ramirez. Our intake team will review the referral, insurance details, and evaluation availability before following up with next steps.",
+            "channel": "email",
+            "language": "en",
+            "recipient": "carla.mendez@example.com"
+          },
+          "result_summary": "created draft draft_01kqzewqfm61g1ewearqryk60s (email, en)"
+        }
+      ],
+      "recommended_next_action": "Intake should review the matching evaluation slot options or pending hold before contacting the family.",
+      "draft_reply": "Hi Carla Mendez, thank you for sending the information for Mateo Ramirez. Our intake team will review the referral, insurance details, and evaluation availability before following up with next steps.",
+      "task_ids": [
+        "task_01kqzewqfk4np1nvwe5s62efnc"
+      ],
+      "escalation": null,
+      "decision_rationale": "Complete new PT referral with all required information provided. Standard intake workflow applies."
+    },
+    {
+      "item_id": "item_5",
+      "classification": "clinical_question",
+      "urgency": "P2",
+      "requires_human_review": true,
+      "extracted_intake": {
+        "child_name": "Ava",
+        "dob_or_age": "4 years old",
+        "parent_contact": "Jordan Kim",
+        "discipline": [
+          "SLP"
+        ],
+        "diagnosis_or_concern": "R sound production difficulties",
+        "payer": null,
+        "member_id": null
+      },
+      "missing_info": [],
+      "tools_called": [
+        {
+          "call_id": "01KQZEWWFSEDJ19KP1EFDDCMRD",
+          "name": "lookup_policy",
+          "args": {
+            "topic": "clinical_advice"
+          },
+          "result_summary": "2 policy snippets for clinical_advice"
+        },
+        {
+          "call_id": "01KQZEWWFT2BV9PRZ85E3RQ2QE",
+          "name": "create_task",
+          "args": {
+            "assignee": "clinical_lead",
+            "due": "2026-04-30",
+            "notes": "Classification: clinical_question; urgency: P2. Rationale: Parent seeking clinical guidance about speech development milestone, requires SLP expertise but not urgent Source item: item_5 from Jordan Kim via parent portal.",
+            "title": "Review clinical question for Ava"
+          },
+          "result_summary": "created task task_01kqzewwfsmfj4bgxr7wr18kr4 for clinical_lead"
+        },
+        {
+          "call_id": "01KQZEWWFT1JTCZVNT176R64B1",
+          "name": "draft_message",
+          "args": {
+            "body": "Hi Jordan Kim, thank you for your question. Our team cannot give clinical advice over message, but we can help route this for clinician review or discuss whether an evaluation would be an appropriate next step.",
+            "channel": "portal",
+            "language": "en",
+            "recipient": "Jordan Kim via parent portal"
+          },
+          "result_summary": "created draft draft_01kqzewwftednr59qnw2t5d63v (portal, en)"
+        }
+      ],
+      "recommended_next_action": "Clinical lead or intake should respond with a reviewable next step without giving clinical advice over message.",
+      "draft_reply": "Hi Jordan Kim, thank you for your question. Our team cannot give clinical advice over message, but we can help route this for clinician review or discuss whether an evaluation would be an appropriate next step.",
+      "task_ids": [
+        "task_01kqzewwfsmfj4bgxr7wr18kr4"
+      ],
+      "escalation": null,
+      "decision_rationale": "Parent seeking clinical guidance about speech development milestone, requires SLP expertise but not urgent"
+    },
+    {
+      "item_id": "item_6",
+      "classification": "missing_paperwork",
+      "urgency": "P2",
+      "requires_human_review": true,
+      "extracted_intake": {
+        "child_name": "Sam Taylor",
+        "dob_or_age": null,
+        "parent_contact": null,
+        "discipline": [
+          "SLP"
+        ],
+        "diagnosis_or_concern": "speech delay in a school-age child",
+        "payer": null,
+        "member_id": null
+      },
+      "missing_info": [
+        "DOB or age",
+        "parent or guardian contact",
+        "insurance payer",
+        "insurance member ID"
+      ],
+      "tools_called": [
+        {
+          "call_id": "01KQZEX0P4VGJC7TFH7M4E87Z7",
+          "name": "create_task",
+          "args": {
+            "assignee": "intake",
+            "due": "2026-04-30",
+            "notes": "Classification: missing_paperwork; urgency: P2. Rationale: Incomplete fax referral missing critical intake information needed to process new patient referral Missing info: DOB or age, parent or guardian contact, insurance payer, insurance member ID. Source item: item_6 from Lakeview Pediatrics fax.",
+            "title": "Request missing referral information for Sam Taylor"
+          },
+          "result_summary": "created task task_01kqzex0p4bwmsh3babs8nb8rn for intake"
+        },
+        {
+          "call_id": "01KQZEX0P78K3NYZ3VH1AKM5RH",
+          "name": "draft_message",
+          "args": {
+            "body": "Hi Lakeview Pediatrics fax, thank you for sending the referral for Sam Taylor. Our intake team needs a few missing details before review can continue: DOB or age, parent or guardian contact, insurance payer, insurance member ID.",
+            "channel": "email",
+            "language": "en",
+            "recipient": "Lakeview Pediatrics fax"
+          },
+          "result_summary": "created draft draft_01kqzex0p6rn94ymqkjjttgy1y (email, en)"
+        }
+      ],
+      "recommended_next_action": "Intake should request the missing referral demographics, guardian contact, and insurance details.",
+      "draft_reply": "Hi Lakeview Pediatrics fax, thank you for sending the referral for Sam Taylor. Our intake team needs a few missing details before review can continue: DOB or age, parent or guardian contact, insurance payer, insurance member ID.",
+      "task_ids": [
+        "task_01kqzex0p4bwmsh3babs8nb8rn"
+      ],
+      "escalation": null,
+      "decision_rationale": "Incomplete fax referral missing critical intake information needed to process new patient referral"
+    },
+    {
+      "item_id": "item_7",
+      "classification": "new_referral",
+      "urgency": "P2",
+      "requires_human_review": true,
+      "extracted_intake": {
+        "child_name": "Isabella Lopez",
+        "dob_or_age": "5 years old",
+        "parent_contact": "Ana Lopez, 555-0107",
+        "discipline": [
+          "SLP"
+        ],
+        "diagnosis_or_concern": "speech evaluation needed",
+        "payer": "Medicaid",
+        "member_id": "MCD-55320"
+      },
+      "missing_info": [],
+      "tools_called": [
+        {
+          "call_id": "01KQZEX59AZYMBKAKCB01YRT3K",
+          "name": "lookup_policy",
+          "args": {
+            "topic": "insurance"
+          },
+          "result_summary": "3 policy snippets for insurance"
+        },
+        {
+          "call_id": "01KQZEX59BJJA2A2B36Z7VAHMX",
+          "name": "lookup_policy",
+          "args": {
+            "topic": "language_access"
+          },
+          "result_summary": "2 policy snippets for language_access"
+        },
+        {
+          "call_id": "01KQZEX59BGZ2ZJRHPKKNMPCRA",
+          "name": "verify_insurance",
+          "args": {
+            "member_id": "MCD-55320",
+            "payer": "Medicaid"
+          },
+          "result_summary": "insurance status: in_network (Medicaid)"
+        },
+        {
+          "call_id": "01KQZEX59CTQDPZJ8TJSCXF67P",
+          "name": "find_slots",
+          "args": {
+            "discipline": "SLP",
+            "language": "es",
+            "preferences": "Prefiero alguien que hable espanol"
+          },
+          "result_summary": "2 matching slots; earliest 2026-04-30T11:00:00-07:00 with Lucia Morales, MA CCC-SLP"
+        },
+        {
+          "call_id": "01KQZEX59C3C4GWWJ8FMWCREYX",
+          "name": "hold_slot",
+          "args": {
+            "patient_ref": "Isabella Lopez",
+            "slot_id": "slot_slp_lucia_2026_04_30_1100"
+          },
+          "result_summary": "created pending_review hold hold_01kqzex59cmwvm8d2qv6np6vfa until 2026-05-06T20:45:41.868Z"
+        },
+        {
+          "call_id": "01KQZEX59DE2BA4XXQZ1JR2F28",
+          "name": "create_task",
+          "args": {
+            "assignee": "intake",
+            "due": "2026-04-30",
+            "notes": "Classification: new_referral; urgency: P2. Rationale: Complete new SLP referral with all required information provided in Spanish voicemail. Parent specifically requested Spanish-speaking provider. Standard P2 urgency for routine intake processing. Insurance: insurance status: in_network (Medicaid). Source item: item_7 from Ana Lopez voicemail.",
+            "title": "Review intake for Isabella Lopez"
+          },
+          "result_summary": "created task task_01kqzex59dxmrqmz741rc52kj5 for intake"
+        },
+        {
+          "call_id": "01KQZEX59E0WZD5MN9TEEEX8P2",
+          "name": "draft_message",
+          "args": {
+            "body": "Hola Ana Lopez, gracias por comunicarse con Cedar Kids Therapy. Nuestro equipo revisara la informacion de Isabella Lopez y las opciones de evaluacion de habla con un proveedor que pueda apoyar comunicacion en espanol.",
+            "channel": "phone",
+            "language": "es",
+            "recipient": "555-0107"
+          },
+          "result_summary": "created draft draft_01kqzex59enggtbn2gk6dhj25q (phone, es)"
+        }
+      ],
+      "recommended_next_action": "Intake should review the matching evaluation slot options or pending hold before contacting the family.",
+      "draft_reply": "Hola Ana Lopez, gracias por comunicarse con Cedar Kids Therapy. Nuestro equipo revisara la informacion de Isabella Lopez y las opciones de evaluacion de habla con un proveedor que pueda apoyar comunicacion en espanol.",
+      "task_ids": [
+        "task_01kqzex59dxmrqmz741rc52kj5"
+      ],
+      "escalation": null,
+      "decision_rationale": "Complete new SLP referral with all required information provided in Spanish voicemail. Parent specifically requested Spanish-speaking provider. Standard P2 urgency for routine intake processing."
+    },
+    {
+      "item_id": "item_8",
+      "classification": "scheduling",
+      "urgency": "P1",
+      "requires_human_review": true,
+      "extracted_intake": {
+        "child_name": "Noah Patel",
+        "dob_or_age": "2017-11-02",
+        "parent_contact": "anita.patel@example.com, 555-0108",
+        "discipline": [
+          "OT"
+        ],
+        "diagnosis_or_concern": null,
+        "payer": null,
+        "member_id": null
+      },
+      "missing_info": [],
+      "tools_called": [
+        {
+          "call_id": "01KQZEX9WJQQ4BQR225CGPDSMY",
+          "name": "lookup_policy",
+          "args": {
+            "topic": "cancellation"
+          },
+          "result_summary": "2 policy snippets for cancellation"
+        },
+        {
+          "call_id": "01KQZEX9WK1DM7VCBXNFJWM8SQ",
+          "name": "search_patient",
+          "args": {
+            "dob": "2017-11-02",
+            "name": "Noah Patel"
+          },
+          "result_summary": "1 patient match: Noah Patel (2017-11-02)"
+        },
+        {
+          "call_id": "01KQZEX9WMZ7PARPD6PNCAM3C3",
+          "name": "find_slots",
+          "args": {
+            "discipline": "OT",
+            "preferences": "today's 3pm OT appointment"
+          },
+          "result_summary": "1 matching slots; earliest 2026-05-05T10:00:00-07:00 with James Owens, OTR/L"
+        },
+        {
+          "call_id": "01KQZEX9WMVK0N3ZB21YP70RX1",
+          "name": "escalate",
+          "args": {
+            "item_id": "item_8",
+            "reason": "Same-day operational scheduling issue requires prompt front desk review.",
+            "severity": "P1"
+          },
+          "result_summary": "created escalation esc_01kqzex9wme36cxn5a8pr2a0cw severity P1"
+        },
+        {
+          "call_id": "01KQZEX9WMR4EAFVJD9847K8EV",
+          "name": "create_task",
+          "args": {
+            "assignee": "front_desk",
+            "due": "2026-04-28",
+            "notes": "Classification: scheduling; urgency: P1. Rationale: Message requests same-day appointment cancellation or rescheduling, which is a P1 operational issue for front desk review. Source item: item_8 from Anita Patel <anita.patel@example.com>.",
+            "title": "Review scheduling request for Noah Patel"
+          },
+          "result_summary": "created task task_01kqzex9wmqhzbvwvyqys7xxbm for front_desk"
+        },
+        {
+          "call_id": "01KQZEX9WN2FW0CCD9TX8KBJ1D",
+          "name": "draft_message",
+          "args": {
+            "body": "Hi Anita Patel, thank you for letting us know. Our front desk team will review the appointment change request and follow up with available options.",
+            "channel": "email",
+            "language": "en",
+            "recipient": "anita.patel@example.com"
+          },
+          "result_summary": "created draft draft_01kqzex9wn8j88d64x8te5krj0 (email, en)"
+        }
+      ],
+      "recommended_next_action": "Front desk should review the same-day cancellation or reschedule request and contact the family with available options.",
+      "draft_reply": "Hi Anita Patel, thank you for letting us know. Our front desk team will review the appointment change request and follow up with available options.",
+      "task_ids": [
+        "task_01kqzex9wmqhzbvwvyqys7xxbm"
+      ],
+      "escalation": {
+        "reason": "Same-day operational scheduling issue requires prompt front desk review.",
+        "severity": "P1"
+      },
+      "decision_rationale": "Message requests same-day appointment cancellation or rescheduling, which is a P1 operational issue for front desk review."
+    }
+  ]
+}

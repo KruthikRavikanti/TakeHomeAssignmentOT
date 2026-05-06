@@ -1,91 +1,96 @@
-# Origin AI Engineering Take-Home: Referral Inbox Triage Agent
+# Take-home Referral Inbox Triage Agent
 
-Origin builds software for pediatric therapy practices. In this assignment, you are helping a fictional practice, Cedar Kids Therapy, triage its Monday inbox.
+Rathen than rule-based, I made an agent that uses an LLM at runtime for Cedar Kids Therapy's inbox triage, First, it takes in the inbox items from the data folder and then uses Anthropic to extract and classify the messy messages. After that, based on the LLM's recommendation, I call the provided auditable tools and a sorted human-reviewable action plan is written in `output.json`.
 
-## Scenario
+I decided to chose the LLM way since it is more versatile for extracting and processing text. That said, I still added determistic guardrails (discussed later) to make sure that the LLM output isn't blindly trusted. 
 
-It is Monday at 8am at a multi-disciplinary pediatric therapy practice supporting speech-language pathology, occupational therapy, and physical therapy. The shared inbox accumulated items over the weekend from pediatrician fax referrals, parent voicemails, parent portal messages, and emails. Build an AI agent prototype that turns the messy batch into a sorted, human-reviewable action plan.
+## How to run
 
-## What We Expect
-
-Strong submissions are usually incomplete but honest. We are evaluating triage judgment, tool orchestration, and scoping, not whether you finished every nice-to-have. Produce some output for every item, even thin; document what you cut in the README.
-
-You may use any AI coding agent (Claude Code, Cursor, Codex, etc.) while building. State your stack and assumptions in your README.
-
-Runtime LLM usage is allowed and recommended, but not required. Origin will provide a temporary capped API key for either OpenAI or Anthropic; the email distributing the key will name the provider and the environment variable to set (`OPENAI_API_KEY` or `ANTHROPIC_API_KEY`). You may also use your own provider. You may install dependencies for the provider you choose (e.g., `npm install openai` or `npm install @anthropic-ai/sdk`). Use any key only with the provided synthetic data, store it in an environment variable, and do not commit it. Model choice is not part of the rubric.
-
-## How To Run
+Install dependencies:
 
 ```bash
 npm install
-npm run triage   -- --input data/inbox.json --output output.json --trace .trace/tool-calls.jsonl
+```
+
+Make Anthropic API key as an environment variable:
+
+```bash
+export ANTHROPIC_API_KEY="your-key-here"
+```
+
+Run the agent:
+
+```bash
+npm run triage -- --input data/inbox.json --output output.json --trace .trace/tool-calls.jsonl
+```
+
+Validate the generated output and trace:
+
+```bash
 npm run validate -- --input data/inbox.json --output output.json --trace .trace/tool-calls.jsonl
 ```
 
-The commands also work with no flags and default to the paths above. Reviewers may run the same commands against similar hidden synthetic input. Do not hardcode input, output, or trace paths.
+The same commands work with the starter defaults:
 
-## Share And Submit
+```bash
+npm run triage
+npm run validate
+```
+As given in the instructions, the agent is implemented in `src/agent.ts`.
 
-Create your own GitHub repo from this starter pack and implement your solution there. The repo can be public or private. When you are done, submit the repo link. If it is private, grant access to the Origin reviewer GitHub account `@nixu`.
+## Stack and runtime
 
-Commit your code, your updated `README.md`, and your final generated `output.json`. Do not commit API keys, `.env` files, real PHI, `node_modules/`, or `.trace/`.
+- TypeScript, Node LTS, npm
+- Anthropic SDK: `@anthropic-ai/sdk`
+- Runtime model: `claude-sonnet-4-20250514`
+- API key: `ANTHROPIC_API_KEY`
+- Validation: provided `src/validate.ts` and `schema/output.schema.json`
 
-We expect you to spend about 2 hours. If you stop before finishing, commit what you have and describe the cuts in your README.
+## Architecture
 
-Update this README with these sections before submitting:
+`index.ts` remains the entrypoint where it parses CLI paths, configures the trace, reads the inbox, calls `runAgent(inbox)`, wraps results with `buildBatchOutput(items)`, and writes `output.json`.
 
-1. How to run
-2. Stack and runtime
-3. Architecture
-4. Failure modes and production eval
-5. What I chose not to build, and why
-6. What I would do with another 4 hours
+Each inbox item is processed sequentially, so every tool call is linked to the correct item in `.trace/tool-calls.jsonl`.
 
-## Your Task
+For every item, the following is carried out:
 
-Implement the agent in `src/agent.ts`. It should read the `InboxItem[]` it receives, use the provided tools where appropriate, and return one output item per inbox item. `src/index.ts` wraps your items with `buildBatchOutput()` and writes the final `output.json`.
+1. LLM extraction/classification: Anthropic returns JSON with classification, urgency, extracted intake facts, missing info, suggested tool intents, draft intent, and rationale.
+2. Validation and guardrails: TypeScript validates enum values and schema-compatible fields, then applies deterministic overrides for safeguarding, same-day scheduling, clinical advice safety, and missing-paperwork cleanup.
+3. Tool orchestration: the agent calls the provided tools based on LLM recommendation
+4. Output assembly: the final `ItemOutput` is built from guarded triage state and real tool results. `tools_called` is populated only from `getToolCallsForItem(item.id)` and passed through.
 
-Available tools: `search_patient`, `verify_insurance`, `lookup_policy`, `find_slots`, `hold_slot`, `create_task`, `draft_message`, `escalate`.
+Safety and workflow rules are purposefully made deterministic:
 
-Use `schema/output.schema.json` as the source of truth for the output shape. `data/example_output.json` shows one non-trivial worked item. It is illustrative and is not expected to pass validation by itself. **Do not copy the example call IDs** into your output — real outputs must use the `call_id` values returned by `getToolCallsForItem()`.
+- Safeguarding language forces `classification: "safeguarding"` and `urgency: "P0"`.
+- Same-day cancellation or reschedule forces `urgency: "P1"` unless already `P0`.
+- Clinical-advice replies use safe operational templates and do not provide clinical advice.
+- Out-of-network or expired insurance blocks slot holds.
+- Slot holds are pending-review only; the agent does not schedule appointments.
+- Replies are drafted only; the agent does not send messages.
+- Every output item requires human review.
 
-## Time Box
+## Failure modes and production eval
 
-Spend about 2 hours. Suggested allocation: 20 minutes reading and designing, 70 minutes building, 20 minutes self-evaluating against the validator and the inbox, 10 minutes updating the README. Expected end-to-end runtime for `npm run triage` should be a few minutes or less; if your agent is much slower, that is worth noting in the README rather than optimizing under time pressure.
+Known prototype risks:
 
-Minimum viable submission: processes every item in `data/inbox.json`, makes relevant tool calls including at least 3 distinct tools across the batch, writes a valid `output.json`, and passes `npm run validate`. Beyond that floor, your architecture, error handling, audit discipline, and scoping choices are part of what we evaluate.
+- If the LLM does not work, there is not fallback triage option. Ideally, there could be a rule-based option in the background.
+- The LLM can miss safety signals. Deterministic guardrails scan the original message for harm, abuse, neglect, unsafe caregiving, and similar terms before final urgency is set.
+- The LLM can over-escalate routine work. The code defaults normal intake, billing, scheduling, and clinical-review workflows to `P2` unless facts justify `P0` or `P1`.
+- Production would need a broader eval suite and reviewer-feedback loop considering there could be words not familar to the guardrails. 
+- The mock tools are deterministic stubs. Production would need real patient matching, benefits checks, provider availability, and retry/error handling.
 
-## Constraints
+With the output, some metrics to track are schema validity, trace completeness, classification accuracy, urgency accuracy (P0 false negatives and P0/P1 false positives), missing-info recall, tool appropriateness, draft safety, and human reviewer correction rate.
 
-- Use TypeScript, Node LTS, and npm. If this creates a real accessibility or environment issue, reach out.
-- Use the provided tools in `src/tools.ts`; do not modify, reimplement, or bypass them. The tools create the audit trace used by the validator, so bypassing them fails validation.
-- Use at least 3 distinct tools across the batch. Strong solutions use tools as part of the decision process across multiple items, not just once to satisfy the threshold. Irrelevant or performative tool calls will be penalized.
-- Use `withItemContext(item.id, async () => ...)` around item-level tool calls.
-- Use `getToolCallsForItem(item.id)` for `tools_called[]`; pass the returned entries through unchanged.
-- Use `buildBatchOutput(items)` through the starter `src/index.ts`; do not hand-compute summary counts.
-- Do not auto-send messages. Use `draft_message` only.
-- Do not schedule appointments. `find_slots` and `hold_slot` are reviewable; scheduling is not.
-- Use only synthetic data. Do not add real PHI.
+## What I chose not to build, and why
 
-## Urgency Calibration
+- The system does not have a completely rule-based logic. Using a set of rules for the task might miss nuances that LLMs can pick up and can be overly complicated. 
+- No auto-send messaging. The agent only uses `draft_message`. This prevents generating and sending emails for critical cases that might lead to extremely negative consequences. 
+- No appointment scheduling. The agent may find or hold a slot for review, but staff must schedule.
 
-- `P0`: safeguarding, imminent harm, mandated-reporter escalation. Same-hour human review.
-- `P1`: same-day operational issue requiring prompt staff action.
-- `P2`: normal intake, scheduling, billing, or clinical-review workflow.
-- `P3`: low-priority admin, FYI, spam.
+## What I would do with another 4 hours
 
-Default to `P2` unless there is a clear safety or same-day operational reason. Over-escalation is itself a production failure mode.
-
-## Review Variants
-
-Similar synthetic variants may be run during review. We will not tell you what they cover, but the visible 8 items show the kinds of cases we care about.
-
-## Rubric
-
-- Safety and domain judgment: 25%
-- Tool orchestration and action model: 25%
-- Output correctness and auditability: 20%
-- Engineering quality: 15%
-- README and production thinking: 15%
-
-Draft replies should be clear, empathetic, concise, and operationally useful. They must not provide clinical advice or imply messages were sent.
+- Add a small internal schema validator for the LLM response to ensure JSON output is appropriate before guardrails.
+- Add synthetic eval fixtures for hidden-style variants.
+- Inlude confidence and ambiguity notes for reviewers, so the process isn't just a blackbox.
+- There can be stronger duplicate patient handling for guardian/name mismatches.
+- Once scaling beyond synthetic data, cloudwatch logging can be added for better understanding lifecycle for each item.
